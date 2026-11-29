@@ -2,21 +2,54 @@
 
 // Behavioral ROM stub for iverilog. Do not add this file to the Vivado project.
 // Default image: coe/test_2026.coe
+// -DTEST_ALL:    coe/Test_all.coe  (full 276-word image, depth 512)
 // -DTEST_BEQ:    coe/test_beq.coe  (Test_all block 0, already at address 0)
 // -DTEST_JAL:    coe/test_jal.coe  (Test_all block 6 relocated to address 0)
 // -DTEST_JALR:   coe/test_jalr.coe (Test_all block 7 relocated to address 0)
 module dist_mem_im(
-    input  [5:0]  a,
+    input  [8:0]  a,
     output [31:0] spo
 );
-    reg [31:0] mem [0:63];
+    reg [31:0] mem [0:511];
     integer i;
+`ifdef TEST_ALL
+    integer fd;
+    integer idx;
+    integer r;
+    reg [8*80-1:0] line;
+    reg [31:0] word;
+`endif
 
     initial begin
-        for (i = 0; i < 64; i = i + 1)
+        for (i = 0; i < 512; i = i + 1)
             mem[i] = 32'b0;
 
-`ifdef TEST_JAL
+`ifdef TEST_ALL
+        fd = $fopen("coe/Test_all.coe", "r");
+        if (fd == 0) begin
+            $display("ERROR: failed to open coe/Test_all.coe");
+            $fatal(1);
+        end
+        // Skip header line 1 (memory_initialization_radix=16;)
+        r = $fgets(line, fd);
+        // Line 2 starts with memory_initialization_vector=000000B3
+        r = $fscanf(fd, "memory_initialization_vector=%h\n", word);
+        idx = 0;
+        if (r == 1) begin
+            mem[idx] = word;
+            idx = idx + 1;
+        end
+        while (!$feof(fd) && idx < 512) begin
+            r = $fscanf(fd, "%h", word);
+            if (r == 1) begin
+                mem[idx] = word;
+                idx = idx + 1;
+            end else begin
+                r = $fgets(line, fd);
+            end
+        end
+        $fclose(fd);
+`elsif TEST_JAL
         mem[ 0] = 32'h000000b3; mem[ 1] = 32'h00108093; mem[ 2] = 32'h00000133; mem[ 3] = 32'h00710113;
         mem[ 4] = 32'h000001b3; mem[ 5] = 32'h00318193; mem[ 6] = 32'h10102023; mem[ 7] = 32'h102020a3;
         mem[ 8] = 32'h10302123; mem[ 9] = 32'h10002203; mem[10] = 32'h10102283; mem[11] = 32'h10202303;

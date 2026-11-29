@@ -7,5 +7,5 @@ alwaysApply: true
 
 1. **Verilog-2001 与综合兼容**：`src/*.v` 仅允许 Verilog-2001 语法（禁止 `logic`、`always_ff`、`` `ifdef `` 与 `$display`）；禁止用跨模块层次引用读取寄存器/内存，统一使用 `RF` / `dm` 的只读 `debug_addr` / `debug_data` 端口。
 2. **保留 IP 核与约束兼容**：保持 `SCPU_TOP` 顶层端口（匹配 `constraints/icf.xdc`）以及 `dist_mem_im` 的 `.a(...)` / `.spo(instr)` 接口不变。
-3. **仿真规范**：Testbench 使用 `initial force uut.Clk_CPU = clk;` 绕过分频器；每次改动 RTL 后必须运行 `make sim && make sim-jal && make sim-jalr && make sim-beq` 验证全通过，并清理 `*.vvp` / `*.vcd`。
+3. **仿真规范**：Testbench 使用 `initial force uut.Clk_CPU = clk;` 绕过分频器；每次改动 RTL 后必须运行 `make sim && make sim-all && make sim-jal && make sim-jalr && make sim-beq` 验证全通过，并清理 `*.vvp` / `*.vcd`。
 4. **开关与编码基准**：`SW[15]=1` 慢时钟、`0` 快时钟；`SW[1]=1` 冻结执行；`ALUOp` 使用 `5'b00011` (`ADD`) / `5'b00100` (`SUB`)；细节见 `README.md` 与 `docs/CHECKOFF_REQUIREMENTS.md`。

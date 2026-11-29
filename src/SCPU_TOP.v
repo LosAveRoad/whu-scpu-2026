@@ -18,14 +18,21 @@ module SCPU_TOP(
 
     wire Clk_CPU = sw_i[15] ? clkdiv[27] : clkdiv[25];
 
-    // 2. 字节编址的 PC。ROM 字地址为 PC[7:2]（深度 64）。
-    //    完整的 277 条指令 Test_all 镜像需要深度 512 和 PC[10:2]。
+    // 2. 字节编址的 PC。ROM 字地址为 PC[10:2]（深度 512，适配完整的 276 条 Test_all.coe）。
     reg [31:0] PC;
     reg        prog_end;
+    reg        sw9_d;
+    reg        sw8_d;
+
+    // SW[9] 上升沿（或 SW[9]=1 复位后首拍）跳到 Test_all.coe 的 jal 入口 0x300
+    // SW[8] 上升沿（或 SW[8]=1 复位后首拍）跳到 Test_all.coe 的 jalr 入口 0x37C
+    wire jump_jal  = sw_i[9] && !sw9_d;
+    wire jump_jalr = sw_i[8] && !sw8_d;
+    wire sw_jump   = jump_jal || jump_jalr;
 
     wire [31:0] instr;
     dist_mem_im U_IM(
-        .a   (PC[7:2]),
+        .a   (PC[10:2]),
         .spo (instr)
     );
 
@@ -72,9 +79,9 @@ module SCPU_TOP(
         .immout (immout)
     );
 
-    // 5. 寄存器堆。prog_end 在程序运行进入空 ROM 后冻结写入。
+    // 5. 寄存器堆。prog_end 或开关切入口周期冻结写入。
     wire [31:0] RD1, RD2, WD, rf_dbg_data;
-    wire        rf_wr = RegWrite && !prog_end;
+    wire        rf_wr = RegWrite && !prog_end && !sw_jump;
     reg  [5:0]  reg_addr;
     reg  [31:0] reg_data;
 
@@ -114,7 +121,7 @@ module SCPU_TOP(
 
     dm U_DM(
         .clk        (Clk_CPU),
-        .DMWr       (MemWrite && !sw_i[1] && !prog_end),
+        .DMWr       (MemWrite && !sw_i[1] && !prog_end && !sw_jump),
         .addr       (aluout[5:0]),
         .din        (RD2),
         .DMType     (DMType),
@@ -138,13 +145,25 @@ module SCPU_TOP(
         if (rst) begin
             PC       <= 32'b0;
             prog_end <= 1'b0;
-        end else if (!sw_i[1] && !prog_end) begin
-            if (instr == 32'b0) begin
-                prog_end <= 1'b1;
-                if (PC >= 32'd4)
-                    PC <= PC - 32'd4;
-            end else begin
-                PC <= NPC;
+            sw9_d    <= 1'b0;
+            sw8_d    <= 1'b0;
+        end else if (!sw_i[1]) begin
+            sw9_d <= sw_i[9];
+            sw8_d <= sw_i[8];
+            if (jump_jal) begin
+                PC       <= 32'h0000_0300;
+                prog_end <= 1'b0;
+            end else if (jump_jalr) begin
+                PC       <= 32'h0000_037C;
+                prog_end <= 1'b0;
+            end else if (!prog_end) begin
+                if (instr == 32'b0) begin
+                    prog_end <= 1'b1;
+                    if (PC >= 32'd4)
+                        PC <= PC - 32'd4;
+                end else begin
+                    PC <= NPC;
+                end
             end
         end
     end
@@ -215,7 +234,7 @@ module SCPU_TOP(
         end
     end
 
-    // 11. 七段数码管显示多路选择器（SW[0]=0 时 SW[14]=ROM，SW[13]=RF，SW[12]=ALU，SW[11]=DM）
+    // 11. 七段数码管显示多路选择器（SW[0]=0 时 SW[14]=ROM，SW[13]=RF，SW[12]=ALU，SW[11]=DM，SW[10]=PC）
     reg [31:0] disp_data;
     always @(*) begin
         if (sw_i[0] == 1'b0) begin
@@ -223,6 +242,7 @@ module SCPU_TOP(
             else if (sw_i[13]) disp_data = reg_data;
             else if (sw_i[12]) disp_data = alu_disp_data;
             else if (sw_i[11]) disp_data = dmem_data;
+            else if (sw_i[10]) disp_data = PC;
             else               disp_data = instr;
         end else begin
             disp_data = 32'h0;
