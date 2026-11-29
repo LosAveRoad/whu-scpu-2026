@@ -1,6 +1,6 @@
 `timescale 1ns / 1ps
 
-// Minimal NEXYS4 8-digit 7-segment display controller
+// 精简版 NEXYS4 8 位七段数码管控制器
 module seg7x16(
     input             clk,
     input             reset,
@@ -9,19 +9,16 @@ module seg7x16(
     output reg [7:0]  o_seg,
     output reg [7:0]  o_sel
 );
-    reg [14:0] cnt;
-    wire       seg7_clk = cnt[14];
+    // 18 位计数器：cnt[17:15] 每 2^15 拍加 1，作为当前扫描位（0~7 循环）
+    // 所有逻辑都在 clk 同一时钟域内，不使用派生时钟
+    reg [17:0] cnt;
 
     always @(posedge clk or posedge reset) begin
-        if (reset) cnt <= 15'b0;
+        if (reset) cnt <= 18'b0;
         else       cnt <= cnt + 1'b1;
     end
 
-    reg [2:0] seg7_addr;
-    always @(posedge seg7_clk or posedge reset) begin
-        if (reset) seg7_addr <= 3'b0;
-        else       seg7_addr <= seg7_addr + 1'b1;
-    end
+    wire [2:0] seg7_addr = cnt[17:15];
 
     always @(*) begin
         o_sel = ~(8'b0000_0001 << seg7_addr);
@@ -42,7 +39,7 @@ module seg7x16(
         endcase
     end
 
-    // Active-low 7-segment encoding (gfedcba + dp)
+    // 低电平有效的七段编码（gfedcba + dp）
     always @(*) begin
         if (disp_mode) begin
             o_seg = 8'hFF;

@@ -1,0 +1,469 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1740" height="1180" viewBox="0 0 1740 1180" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arr-data" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M0,1 L9,5 L0,9 z" fill="#1e293b"/>
+    </marker>
+    <marker id="arr-ctrl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M0,1 L9,5 L0,9 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-clk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M0,1 L9,5 L0,9 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-sw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M0,1 L9,5 L0,9 z" fill="#0d9488"/>
+    </marker>
+    <marker id="arr-dbg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M0,1 L9,5 L0,9 z" fill="#0284c7"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="1740" height="1180" fill="#ffffff"/>
+
+  <!-- Header -->
+  <text x="870" y="34" text-anchor="middle" font-size="22" font-weight="700" fill="#0f172a">WHU 2026 单周期 RISC-V CPU（SCPU_TOP）完整模块端口与信号连线图</text>
+  <text x="870" y="54" text-anchor="middle" font-size="12" fill="#475569">严格对应 src/SCPU_TOP.v、ctrl.v、EXT.v、RF.v、alu.v、dm.v、seg7x16.v 及 dist_mem_im（任务 1 顺序 + 任务 2 beq + 任务 3 jal + SW[14:11] 循环显示）</text>
+
+  <!-- Outer SCPU_TOP Chip Boundary -->
+  <rect x="115" y="68" width="1495" height="1044" rx="10" fill="#f8fafc" stroke="#16a34a" stroke-width="2.2"/>
+  <rect x="128" y="58" width="165" height="22" rx="4" fill="#16a34a"/>
+  <text x="210" y="73" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">module SCPU_TOP</text>
+
+  <!-- Display Subsystem Box (cleanly below routing corridor) -->
+  <rect x="140" y="790" width="1450" height="292" rx="8" fill="#f0f9ff" stroke="#7dd3fc" stroke-width="1.4" stroke-dasharray="6 3"/>
+  <text x="156" y="812" font-size="13" font-weight="700" fill="#0369a1">板级调试与数码管循环显示子系统（由 Clk_CPU 驱动计数，SW[14:11] 选择显示源后送入 u_seg7x16）</text>
+
+  <!-- ========================================================= -->
+  <!-- 1. EXTERNAL I/O PORTS                                     -->
+  <!-- ========================================================= -->
+  <g>
+    <rect x="10" y="102" width="86" height="34" rx="4" fill="#ecfdf5" stroke="#16a34a" stroke-width="1.4"/>
+    <text x="53" y="118" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">clk</text>
+    <text x="53" y="131" text-anchor="middle" font-size="10" fill="#475569">100 MHz E3</text>
+
+    <rect x="10" y="160" width="86" height="34" rx="4" fill="#ecfdf5" stroke="#16a34a" stroke-width="1.4"/>
+    <text x="53" y="176" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">rstn</text>
+    <text x="53" y="189" text-anchor="middle" font-size="10" fill="#475569">低有效 C12</text>
+
+    <rect x="10" y="868" width="86" height="44" rx="4" fill="#ecfdf5" stroke="#16a34a" stroke-width="1.4"/>
+    <text x="53" y="887" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">sw_i[15:0]</text>
+    <text x="53" y="902" text-anchor="middle" font-size="10" fill="#475569">16位拨码开关</text>
+
+    <rect x="1635" y="920" width="94" height="36" rx="4" fill="#ecfdf5" stroke="#16a34a" stroke-width="1.4"/>
+    <text x="1682" y="936" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">disp_seg_o</text>
+    <text x="1682" y="950" text-anchor="middle" font-size="10" fill="#475569">[7:0] 段选</text>
+
+    <rect x="1635" y="976" width="94" height="36" rx="4" fill="#ecfdf5" stroke="#16a34a" stroke-width="1.4"/>
+    <text x="1682" y="992" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">disp_an_o</text>
+    <text x="1682" y="1006" text-anchor="middle" font-size="10" fill="#475569">[7:0] 位选</text>
+  </g>
+
+  <!-- ========================================================= -->
+  <!-- 2. CLOCK & RESET                                          -->
+  <!-- ========================================================= -->
+  <rect x="150" y="94" width="185" height="72" rx="6" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.6"/>
+  <text x="242" y="114" text-anchor="middle" font-size="13" font-weight="700" fill="#4c1d95">时钟分频器 clkdiv[31:0]</text>
+  <text x="242" y="133" text-anchor="middle" font-size="11" fill="#5b21b6">SW[15]=1 → clkdiv[27] (慢)</text>
+  <text x="242" y="149" text-anchor="middle" font-size="11" fill="#5b21b6">SW[15]=0 → clkdiv[25] (快)</text>
+
+  <rect x="150" y="178" width="110" height="28" rx="4" fill="#f3e8ff" stroke="#7c3aed" stroke-width="1.3"/>
+  <text x="205" y="196" text-anchor="middle" font-size="11" font-weight="600" fill="#5b21b6">rst = ~rstn</text>
+
+  <polygon points="368,100 402,113 402,147 368,160" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+  <text x="385" y="134" text-anchor="middle" font-size="10" font-weight="700" fill="#4c1d95">MUX</text>
+
+  <!-- ========================================================= -->
+  <!-- 3. PC, NPC & ADDERS                                       -->
+  <!-- ========================================================= -->
+  <rect x="275" y="198" width="122" height="44" rx="5" fill="#f1f5f9" stroke="#475569" stroke-width="1.5"/>
+  <text x="336" y="218" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">PC + 32'd4</text>
+  <text x="336" y="233" text-anchor="middle" font-size="10" fill="#475569">pc_plus4[31:0]</text>
+
+  <!-- NPC MUX widened cleanly -->
+  <polygon points="150,330 212,350 212,436 150,456" fill="#f1f5f9" stroke="#475569" stroke-width="1.6"/>
+  <text x="156" y="357" font-size="9" fill="#334155">00</text>
+  <text x="156" y="395" font-size="9" fill="#334155">01&amp;Z</text>
+  <text x="156" y="434" font-size="9" fill="#334155">10</text>
+  <text x="193" y="388" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">NPC</text>
+  <text x="193" y="404" text-anchor="middle" font-size="9.5" fill="#475569">MUX</text>
+
+  <!-- PC Register -->
+  <rect x="246" y="335" width="142" height="114" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/>
+  <text x="317" y="362" text-anchor="middle" font-size="17" font-weight="700" fill="#0f172a">PC[31:0]</text>
+  <text x="317" y="380" text-anchor="middle" font-size="10.5" fill="#1e40af">时序上升沿更新</text>
+  <line x1="256" y1="390" x2="378" y2="390" stroke="#93c5fd" stroke-width="1"/>
+  <text x="317" y="406" text-anchor="middle" font-size="10" font-weight="600" fill="#1e3a8a">使能: !sw_i[1] &amp;&amp; !prog_end</text>
+  <text x="317" y="423" text-anchor="middle" font-size="10" fill="#1e40af">instr==0 → prog_end=1</text>
+  <text x="317" y="439" text-anchor="middle" font-size="10" fill="#1e40af">PC回退 PC-4 并停机</text>
+
+  <!-- PC + immout Adder -->
+  <rect x="255" y="592" width="145" height="44" rx="5" fill="#f1f5f9" stroke="#475569" stroke-width="1.5"/>
+  <text x="327" y="612" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">PC + immout</text>
+  <text x="327" y="627" text-anchor="middle" font-size="10" fill="#475569">pc_target[31:0]</text>
+
+  <!-- ========================================================= -->
+  <!-- 4. ROM: dist_mem_im U_IM                                  -->
+  <!-- ========================================================= -->
+  <rect x="435" y="328" width="132" height="126" rx="6" fill="#e2e8f0" stroke="#475569" stroke-width="1.8"/>
+  <text x="501" y="352" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f172a">指令 ROM</text>
+  <text x="501" y="370" text-anchor="middle" font-size="11.5" font-weight="600" fill="#334155">dist_mem_im U_IM</text>
+  <text x="501" y="388" text-anchor="middle" font-size="10.5" fill="#475569">深度64 × 32位 (组合读)</text>
+  <text x="443" y="410" font-size="10.5" font-weight="600" fill="#0f172a">a[5:0]</text>
+  <text x="559" y="410" text-anchor="end" font-size="10.5" font-weight="600" fill="#0f172a">spo[31:0]</text>
+  <text x="501" y="438" text-anchor="middle" font-size="10" fill="#475569">COE: test_2026 / beq / jal</text>
+
+  <!-- ========================================================= -->
+  <!-- 5. CONTROL UNIT: ctrl U_CTRL                              -->
+  <!-- ========================================================= -->
+  <rect x="690" y="84" width="380" height="150" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/>
+  <text x="880" y="106" text-anchor="middle" font-size="15.5" font-weight="700" fill="#0f172a">控制单元 ctrl U_CTRL（纯组合逻辑译码）</text>
+  <text x="703" y="130" font-size="11" font-weight="600" fill="#92400e">输入端口：</text>
+  <text x="703" y="147" font-size="11" fill="#334155">Op[6:0] = instr[6:0]</text>
+  <text x="703" y="164" font-size="11" fill="#334155">Funct7[6:0] = instr[31:25]</text>
+  <text x="703" y="181" font-size="11" fill="#334155">Funct3[2:0] = instr[14:12]</text>
+  <text x="703" y="203" font-size="10.5" fill="#78350f">支持 13 指令：add, sub, addi,</text>
+  <text x="703" y="218" font-size="10" fill="#78350f">lb/lh/lw/lbu/lhu, sb/sh/sw, beq/jal</text>
+
+  <line x1="886" y1="118" x2="886" y2="222" stroke="#f59e0b" stroke-width="1"/>
+  <text x="896" y="130" font-size="11" font-weight="600" fill="#92400e">输出控制信号：</text>
+  <text x="896" y="147" font-size="10.5" fill="#78350f">RegWrite(1)  MemWrite(1)</text>
+  <text x="896" y="164" font-size="10.5" fill="#78350f">ALUSrc(1)    ALUOp[4:0]</text>
+  <text x="896" y="181" font-size="10.5" fill="#78350f">EXTOp[2:0]   DMType[2:0]</text>
+  <text x="896" y="198" font-size="10.5" fill="#78350f">WDSel[1:0]   NPCOp[1:0]</text>
+  <text x="896" y="218" font-size="10" fill="#b45309">ADD=5'b00011, SUB=5'b00100</text>
+
+  <!-- ========================================================= -->
+  <!-- 6. IMMEDIATE EXTENDER: EXT U_EXT                          -->
+  <!-- ========================================================= -->
+  <rect x="688" y="542" width="215" height="122" rx="6" fill="#f1f5f9" stroke="#475569" stroke-width="1.6"/>
+  <text x="795" y="564" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f172a">立即数扩展 EXT U_EXT</text>
+  <text x="698" y="585" font-size="10.5" fill="#334155">iimm[11:0]  (010 I型)</text>
+  <text x="698" y="602" font-size="10.5" fill="#334155">simm[11:0]  (001 S型)</text>
+  <text x="698" y="619" font-size="10.5" fill="#334155">bimm[12:0]  (011 B型 末位0)</text>
+  <text x="698" y="636" font-size="10.5" fill="#334155">jimm[20:0]  (100 J型 末位0)</text>
+  <text x="698" y="654" font-size="10.5" font-weight="600" fill="#b45309">EXTOp[2:0]</text>
+  <text x="895" y="606" text-anchor="end" font-size="11" font-weight="700" fill="#0f172a">immout[31:0]</text>
+
+  <!-- ========================================================= -->
+  <!-- 7. REGISTER FILE: RF U_RF (NO OVERLAPPING PORTS)          -->
+  <!-- ========================================================= -->
+  <rect x="700" y="298" width="235" height="226" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/>
+  <text x="817" y="320" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">寄存器堆 RF U_RF</text>
+  <text x="817" y="336" text-anchor="middle" font-size="10" fill="#1e40af">32×32位 · 组合读 / 上升沿写 (x0≡0)</text>
+  <text x="710" y="360" font-size="10.5" fill="#1e293b">A1[4:0] ← rs1</text>
+  <text x="710" y="382" font-size="10.5" fill="#1e293b">A2[4:0] ← rs2</text>
+  <text x="710" y="404" font-size="10.5" fill="#1e293b">A3[4:0] ← rd</text>
+  <text x="710" y="428" font-size="10.5" font-weight="600" fill="#1e293b">WD[31:0]</text>
+  <text x="710" y="452" font-size="10" font-weight="600" fill="#b45309">RFWr = RegWrite &amp;&amp; !prog_end</text>
+  <text x="710" y="471" font-size="10" fill="#0f766e">sw_i[1]: !sw_i[1] 冻结写</text>
+  <text x="710" y="492" font-size="10" fill="#0369a1">debug_addr[4:0] ← reg_addr[4:0]</text>
+  <text x="926" y="360" text-anchor="end" font-size="11" font-weight="700" fill="#0f172a">RD1[31:0]</text>
+  <text x="926" y="410" text-anchor="end" font-size="11" font-weight="700" fill="#0f172a">RD2[31:0]</text>
+  <text x="926" y="512" text-anchor="end" font-size="10.5" font-weight="600" fill="#0369a1">debug_data[31:0]</text>
+
+  <!-- ========================================================= -->
+  <!-- 8. ALUSrc MUX & ALU U_alu                                 -->
+  <!-- ========================================================= -->
+  <polygon points="985,392 1022,409 1022,465 985,482" fill="#f1f5f9" stroke="#475569" stroke-width="1.6"/>
+  <text x="1006" y="441" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">MUX</text>
+  <text x="990" y="415" font-size="9" fill="#334155">0</text>
+  <text x="990" y="465" font-size="9" fill="#334155">1</text>
+
+  <rect x="1065" y="326" width="150" height="150" rx="6" fill="#f1f5f9" stroke="#475569" stroke-width="1.8"/>
+  <text x="1140" y="351" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">alu U_alu</text>
+  <text x="1140" y="369" text-anchor="middle" font-size="10.5" fill="#475569">有符号组合算术运算</text>
+  <text x="1073" y="392" font-size="11" font-weight="600" fill="#0f172a">A[31:0]</text>
+  <text x="1073" y="442" font-size="11" font-weight="600" fill="#0f172a">B[31:0] (B_in)</text>
+  <text x="1140" y="408" text-anchor="middle" font-size="10" fill="#b45309">ALUOp[4:0]</text>
+  <text x="1207" y="392" text-anchor="end" font-size="11" font-weight="700" fill="#0f172a">C (aluout)</text>
+  <text x="1207" y="458" text-anchor="end" font-size="10.5" font-weight="600" fill="#0f172a">Zero[7:0]</text>
+
+  <!-- ========================================================= -->
+  <!-- 9. DATA MEMORY: dm U_DM (NO OVERLAPPING PORTS)            -->
+  <!-- ========================================================= -->
+  <rect x="1265" y="465" width="215" height="196" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/>
+  <text x="1372" y="488" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f172a">数据存储器 dm U_DM</text>
+  <text x="1372" y="504" text-anchor="middle" font-size="10" fill="#1e40af">128B 小端字节编址 · 上升沿写 / 组合读</text>
+  <text x="1274" y="528" font-size="10.5" fill="#1e293b">addr[5:0] ← aluout[5:0]</text>
+  <text x="1274" y="550" font-size="10.5" fill="#1e293b">din[31:0] ← RD2[31:0]</text>
+  <text x="1274" y="572" font-size="10" font-weight="600" fill="#b45309">DMWr = MemWrite &amp;&amp; !sw_i[1] &amp;&amp; !prog_end</text>
+  <text x="1274" y="592" font-size="10.5" font-weight="600" fill="#b45309">DMType[2:0] (sw/sh/sb/lw/lh/lb)</text>
+  <text x="1274" y="616" font-size="10" fill="#0369a1">debug_addr[3:0] ← dmem_addr[3:0]</text>
+  <text x="1472" y="534" text-anchor="end" font-size="11" font-weight="700" fill="#0f172a">dout[31:0]</text>
+  <text x="1472" y="644" text-anchor="end" font-size="10.5" font-weight="600" fill="#0369a1">debug_data[7:0]</text>
+
+  <!-- ========================================================= -->
+  <!-- 10. WRITE-BACK 3-TO-1 MUX (WDSel, WIDENED CLEANLY)        -->
+  <!-- ========================================================= -->
+  <polygon points="1502,330 1558,352 1558,448 1502,470" fill="#f1f5f9" stroke="#475569" stroke-width="1.6"/>
+  <text x="1508" y="361" font-size="9" fill="#334155">10</text>
+  <text x="1508" y="401" font-size="9" fill="#334155">00</text>
+  <text x="1508" y="445" font-size="9" fill="#334155">01</text>
+  <text x="1536" y="395" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">WD</text>
+  <text x="1536" y="411" text-anchor="middle" font-size="9.5" fill="#475569">MUX</text>
+
+  <!-- ========================================================= -->
+  <!-- 11. DISPLAY SUBSYSTEM BLOCKS (WELL-SEPARATED)             -->
+  <!-- ========================================================= -->
+  <rect x="275" y="838" width="235" height="92" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="392" y="860" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0c4a6e">RF 循环显示 (SW[13]=1)</text>
+  <text x="392" y="879" text-anchor="middle" font-size="10.5" fill="#0369a1">reg_addr[5:0] (0..31, 32→FFFF_FFFF)</text>
+  <text x="392" y="897" text-anchor="middle" font-size="10.5" fill="#0f172a">reg_data ← rf_dbg_data / FFFFFFFF</text>
+  <text x="392" y="915" text-anchor="middle" font-size="10" fill="#475569">Clk_CPU 上升沿递增 · 关开关清零</text>
+
+  <rect x="550" y="838" width="250" height="92" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="675" y="860" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0c4a6e">ALU 循环显示 (SW[12]=1)</text>
+  <text x="675" y="879" text-anchor="middle" font-size="10.5" fill="#0369a1">alu_addr[2:0] (0..4 循环)</text>
+  <text x="675" y="897" text-anchor="middle" font-size="10.5" fill="#0f172a">0:RD1(A) → 1:B_in → 2:aluout(C)</text>
+  <text x="675" y="915" text-anchor="middle" font-size="10.5" fill="#0f172a">→ 3:{24'b0,Zero} → 4:FFFFFFFF</text>
+
+  <rect x="840" y="838" width="235" height="92" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="957" y="860" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0c4a6e">DM 循环显示 (SW[11]=1)</text>
+  <text x="957" y="879" text-anchor="middle" font-size="10.5" fill="#0369a1">dmem_addr[4:0] (0..15, 16→FFFF_FFFF)</text>
+  <text x="957" y="897" text-anchor="middle" font-size="10.5" fill="#0f172a">dmem_data ← {24'b0, dm_dbg_data}</text>
+  <text x="957" y="915" text-anchor="middle" font-size="10" fill="#475569">Clk_CPU 上升沿递增 · 关开关清零</text>
+
+  <!-- Display MUX (cleanly spaced so incoming labels don't collide) -->
+  <rect x="1155" y="898" width="185" height="156" rx="6" fill="#f1f5f9" stroke="#0284c7" stroke-width="1.6"/>
+  <text x="1247" y="920" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">显示选择 disp_data</text>
+  <text x="1247" y="936" text-anchor="middle" font-size="10" fill="#475569">always @(*) (需 SW[0]=0)</text>
+  <text x="1166" y="958" font-size="10.5" fill="#0f172a">SW[14]=1 → instr (ROM)</text>
+  <text x="1166" y="978" font-size="10.5" fill="#0f172a">SW[13]=1 → reg_data (RF)</text>
+  <text x="1166" y="998" font-size="10.5" fill="#0f172a">SW[12]=1 → alu_disp_data</text>
+  <text x="1166" y="1018" font-size="10.5" fill="#0f172a">SW[11]=1 → dmem_data (DM)</text>
+  <text x="1166" y="1038" font-size="10" fill="#64748b">SW[0]=1  → 32'h0 (熄灭)</text>
+
+  <!-- seg7x16 Module -->
+  <rect x="1400" y="898" width="170" height="156" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/>
+  <text x="1485" y="920" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">seg7x16</text>
+  <text x="1485" y="936" text-anchor="middle" font-size="10.5" fill="#1e40af">u_seg7x16 动态扫描</text>
+  <text x="1410" y="960" font-size="10.5" fill="#1e293b">.clk ← clk (100MHz)</text>
+  <text x="1410" y="978" font-size="10.5" fill="#1e293b">.reset ← rst</text>
+  <text x="1410" y="996" font-size="10.5" fill="#1e293b">.disp_mode ← sw_i[0]</text>
+  <text x="1410" y="1014" font-size="10.5" fill="#1e293b">.i_data ← {32'b0, disp_data}</text>
+  <text x="1562" y="1032" text-anchor="end" font-size="10.5" font-weight="600" fill="#0f172a">.o_seg →</text>
+  <text x="1562" y="1046" text-anchor="end" font-size="10.5" font-weight="600" fill="#0f172a">.o_sel →</text>
+
+  <!-- ========================================================= -->
+  <!-- 12. WIRING: CLOCK & RESET (DEDICATED TRACKS)              -->
+  <!-- ========================================================= -->
+  <g fill="none" stroke="#7c3aed" stroke-width="1.45">
+    <!-- clk -> clkdiv & seg7x16 (corridor track y=724) -->
+    <path d="M96,119 H150" marker-end="url(#arr-clk)"/>
+    <path d="M126,119 V724 H1382 V956 H1400" stroke-dasharray="4 3" marker-end="url(#arr-clk)"/>
+    <!-- clkdiv -> MUX -> Clk_CPU -->
+    <path d="M335,115 H368" marker-end="url(#arr-clk)"/>
+    <path d="M335,145 H368" marker-end="url(#arr-clk)"/>
+    <path d="M402,130 H448" marker-end="url(#arr-clk)"/>
+    <!-- Clk_CPU trunk -->
+    <path d="M448,130 V290 H290 V335" stroke-dasharray="5 3" marker-end="url(#arr-clk)"/>
+    <path d="M448,290 H817 V298" stroke-dasharray="5 3" marker-end="url(#arr-clk)"/>
+    <path d="M817,290 H1372 V465" stroke-dasharray="5 3" marker-end="url(#arr-clk)"/>
+    <!-- Clk_CPU down to display counters (y=962 below counter boxes) -->
+    <path d="M226,290 V962 H392 V930" stroke-dasharray="5 3" marker-end="url(#arr-clk)"/>
+    <path d="M392,962 H675 V930" stroke-dasharray="5 3" marker-end="url(#arr-clk)"/>
+    <path d="M675,962 H957 V930" stroke-dasharray="5 3" marker-end="url(#arr-clk)"/>
+
+    <!-- rstn -> ~ -> rst -->
+    <path d="M96,177 H120 V192 H150" marker-end="url(#arr-clk)"/>
+    <path d="M260,192 H270 V166" marker-end="url(#arr-clk)"/>
+    <path d="M270,192 V335" stroke-dasharray="2 3" marker-end="url(#arr-clk)"/>
+    <path d="M270,192 H765 V298" stroke-dasharray="2 3" marker-end="url(#arr-clk)"/>
+    <path d="M132,192 V1074 H1372 V974 H1400" stroke-dasharray="2 3" marker-end="url(#arr-clk)"/>
+  </g>
+  <text x="456" y="126" font-size="11.5" font-weight="700" fill="#6d28d9">Clk_CPU</text>
+  <text x="150" y="720" font-size="10" font-weight="600" fill="#6d28d9">clk (100MHz)</text>
+  <text x="148" y="1069" font-size="10" font-weight="600" fill="#6d28d9">rst (全局异步复位)</text>
+
+  <!-- ========================================================= -->
+  <!-- 13. WIRING: DATA PATH (CLEAR ROUTING CHANNELS)            -->
+  <!-- ========================================================= -->
+  <g fill="none" stroke="#1e293b" stroke-width="1.65">
+    <!-- NPC -> PC -->
+    <path d="M212,393 H246" marker-end="url(#arr-data)"/>
+    <!-- PC -> ROM a[5:0] -->
+    <path d="M388,406 H435" marker-end="url(#arr-data)"/>
+    <!-- PC -> PC+4 & PC+immout -->
+    <path d="M317,335 V242" marker-end="url(#arr-data)"/>
+    <path d="M317,449 V592" marker-end="url(#arr-data)"/>
+    <!-- PC+4 -> NPC (00) and WD MUX (10) cleanly routed BELOW ctrl bottom (y=244) -->
+    <path d="M275,220 H136 V356 H150" marker-end="url(#arr-data)"/>
+    <path d="M397,220 H660 V243 H1482 V358 H1502" marker-end="url(#arr-data)"/>
+    <!-- PC+imm -> NPC (10/01) -->
+    <path d="M255,614 H136 V432 H150" marker-end="url(#arr-data)"/>
+
+    <!-- ROM spo -> instr splitter trunk (x=594) -->
+    <path d="M567,406 H594"/>
+    <!-- instr -> CTRL -->
+    <path d="M594,406 V155 H690" marker-end="url(#arr-data)"/>
+    <!-- instr -> RF (A1=rs1, A2=rs2, A3=rd) -->
+    <path d="M594,356 H700" marker-end="url(#arr-data)"/>
+    <path d="M594,378 H700" marker-end="url(#arr-data)"/>
+    <path d="M594,400 H700" marker-end="url(#arr-data)"/>
+    <!-- instr -> EXT -->
+    <path d="M594,406 V600 H688" marker-end="url(#arr-data)"/>
+    <!-- instr -> Display MUX SW[14] -->
+    <path d="M578,406 V984 H1155" marker-end="url(#arr-data)"/>
+
+    <!-- EXT immout -> PC+imm & ALUSrc MUX (1) -->
+    <path d="M688,618 H400" marker-end="url(#arr-data)"/>
+    <path d="M903,604 H968 V462 H985" marker-end="url(#arr-data)"/>
+
+    <!-- RF RD1 -> ALU A -->
+    <path d="M935,356 H1065" marker-end="url(#arr-data)"/>
+    <!-- RF RD2 -> ALUSrc MUX (0) & DM din -->
+    <path d="M935,408 H985" marker-end="url(#arr-data)"/>
+    <path d="M960,408 V546 H1265" marker-end="url(#arr-data)"/>
+    <!-- ALUSrc MUX -> ALU B -->
+    <path d="M1022,438 H1065" marker-end="url(#arr-data)"/>
+
+    <!-- ALU C (aluout) -> WD MUX (00) & DM addr -->
+    <path d="M1215,392 H1502" marker-end="url(#arr-data)"/>
+    <path d="M1238,392 V524 H1265" marker-end="url(#arr-data)"/>
+
+    <!-- ALU Zero -> NPC Zero[0] along dedicated corridor y=688 -->
+    <path d="M1215,454 H1226 V688 H181 V456" marker-end="url(#arr-data)"/>
+
+    <!-- DM dout -> WD MUX (01) -->
+    <path d="M1480,530 H1490 V440 H1502" marker-end="url(#arr-data)"/>
+
+    <!-- WD MUX -> RF WD feedback along dedicated corridor y=672 (vertical rises at x=664, LEFT of EXT!) -->
+    <path d="M1558,400 H1585 V672 H664 V424 H700" marker-end="url(#arr-data)"/>
+
+    <!-- Display MUX disp_data -> seg7x16 i_data & outputs -->
+    <path d="M1340,1010 H1400" marker-end="url(#arr-data)"/>
+    <path d="M1570,938 H1635" marker-end="url(#arr-data)"/>
+    <path d="M1570,994 H1635" marker-end="url(#arr-data)"/>
+  </g>
+
+  <!-- Data Signal Labels (placed cleanly in clear space) -->
+  <g font-size="10.5" font-weight="600" fill="#0f172a">
+    <text x="411" y="399" text-anchor="middle">PC[7:2]</text>
+    <text x="580" y="399" text-anchor="middle">instr</text>
+    <text x="647" y="350" text-anchor="middle">rs1[19:15]</text>
+    <text x="647" y="372" text-anchor="middle">rs2[24:20]</text>
+    <text x="647" y="394" text-anchor="middle">rd[11:7]</text>
+    <text x="684" y="148" text-anchor="end">Op, Funct7, Funct3</text>
+    <text x="598" y="592" text-anchor="end">iimm/simm/bimm/jimm</text>
+    <text x="522" y="632" text-anchor="middle">immout[31:0]</text>
+    <text x="974" y="598" text-anchor="start">immout[31:0]</text>
+    <text x="995" y="350" text-anchor="middle">RD1[31:0]</text>
+    <text x="958" y="401" text-anchor="middle">RD2</text>
+    <text x="1044" y="432" text-anchor="middle">B_in</text>
+    <text x="1355" y="386" text-anchor="middle">aluout[31:0]</text>
+    <text x="1220" y="518" text-anchor="end">aluout[5:0]</text>
+    <text x="1150" y="540" text-anchor="middle">RD2[31:0]</text>
+    <text x="1474" y="237" text-anchor="end">pc_plus4 = PC+4 (WDSel=10)</text>
+    <text x="1484" y="478" text-anchor="middle">dout</text>
+    <text x="1130" y="667" text-anchor="middle">WD[31:0] 写回寄存器</text>
+    <text x="690" y="684" text-anchor="middle">Zero[7:0]（Zero[0] 送往 NPC 用于 beq 判断）</text>
+    <text x="1370" y="1003" text-anchor="middle">disp_data</text>
+  </g>
+
+  <!-- ========================================================= -->
+  <!-- 14. WIRING: CONTROL SIGNALS (AMBER DASHED)                -->
+  <!-- ========================================================= -->
+  <g fill="none" stroke="#d97706" stroke-width="1.45" stroke-dasharray="5 3">
+    <path d="M745,234 V256 H181 V340" marker-end="url(#arr-ctrl)"/>
+    <path d="M790,234 V268 H686 V448 H700" marker-end="url(#arr-ctrl)"/>
+    <path d="M830,234 V280 H622 V650 H688" marker-end="url(#arr-ctrl)"/>
+    <path d="M895,234 V268 H1004 V401" marker-end="url(#arr-ctrl)"/>
+    <path d="M940,234 V260 H1140 V326" marker-end="url(#arr-ctrl)"/>
+    <path d="M985,234 V252 H1250 V568 H1265" marker-end="url(#arr-ctrl)"/>
+    <path d="M1250,568 V588 H1265" marker-end="url(#arr-ctrl)"/>
+    <path d="M1030,234 V248 H1530 V342" marker-end="url(#arr-ctrl)"/>
+  </g>
+  <g font-size="10" font-weight="600" fill="#b45309">
+    <text x="708" y="252">NPCOp[1:0]</text>
+    <text x="752" y="280">RegWrite</text>
+    <text x="630" y="276">EXTOp[2:0]</text>
+    <text x="1009" y="286">ALUSrc</text>
+    <text x="1146" y="286">ALUOp[4:0]</text>
+    <text x="1256" y="286">MemWrite, DMType[2:0]</text>
+    <text x="1536" y="286">WDSel[1:0]</text>
+  </g>
+
+  <!-- ========================================================= -->
+  <!-- 15. WIRING: SWITCHES (TEAL) & DEBUG BUSES (SKY BLUE)      -->
+  <!-- ========================================================= -->
+  <g fill="none" stroke="#0d9488" stroke-width="1.4">
+    <!-- sw_i[15] -> Clock MUX -->
+    <path d="M96,884 H108 V84 H385 V107" marker-end="url(#arr-sw)"/>
+    <!-- sw_i[1] -> PC, RF, DM freeze (dedicated track y=706, vertical rises at x=650 LEFT of EXT!) -->
+    <path d="M108,884 H195 V706 H225 V440 H246" marker-end="url(#arr-sw)"/>
+    <path d="M225,706 H650 V467 H700" marker-end="url(#arr-sw)"/>
+    <path d="M650,706 H1244 V570 H1265" marker-end="url(#arr-sw)"/>
+    <!-- sw_i[14:11] -> Display Counters & MUX (y=824 inside display region) -->
+    <path d="M96,892 H256 V884 H275" marker-end="url(#arr-sw)"/>
+    <path d="M256,884 V824 H532 V884 H550" marker-end="url(#arr-sw)"/>
+    <path d="M532,824 H822 V884 H840" marker-end="url(#arr-sw)"/>
+    <path d="M822,824 H1126 V944 H1155" marker-end="url(#arr-sw)"/>
+    <!-- sw_i[0] -> Display MUX & seg7x16 -->
+    <path d="M96,902 H102 V1060 H1155" marker-end="url(#arr-sw)"/>
+    <path d="M1340,1040 H1388 V992 H1400" marker-end="url(#arr-sw)"/>
+  </g>
+  <g font-size="10" font-weight="600" fill="#0f766e">
+    <text x="295" y="80">sw_i[15] (快/慢选择)</text>
+    <text x="242" y="702">sw_i[1] 冻结使能</text>
+    <text x="198" y="878">sw_i[13:11]</text>
+    <text x="1122" y="938" text-anchor="end">sw_i[14:11]</text>
+    <text x="220" y="1055">sw_i[0] (disp_mode)</text>
+  </g>
+
+  <!-- Debug Data & Counter Buses (vertical rises at x=636 LEFT of EXT!) -->
+  <g fill="none" stroke="#0284c7" stroke-width="1.45">
+    <!-- RF debug_addr & rf_dbg_data (track y=746) -->
+    <path d="M350,838 V746 H636 V488 H700" marker-end="url(#arr-dbg)"/>
+    <path d="M935,508 H948 V762 H440 V838" marker-end="url(#arr-dbg)"/>
+    <path d="M510,900 H526 V1000 H1155" marker-end="url(#arr-dbg)"/>
+
+    <!-- ALU taps -> ALU cyclic display -> Display MUX (track y=746..776 in x=640..1225) -->
+    <path d="M950,356 V774 H635 V838" stroke-dasharray="3 2" marker-end="url(#arr-dbg)"/>
+    <path d="M1044,438 V774 H660 V838" stroke-dasharray="3 2" marker-end="url(#arr-dbg)"/>
+    <path d="M1226,392 V774 H690 V838" stroke-dasharray="3 2" marker-end="url(#arr-dbg)"/>
+    <path d="M1226,688 V774 H720 V838" stroke-dasharray="3 2" marker-end="url(#arr-dbg)"/>
+    <path d="M800,900 H812 V1016 H1155" marker-end="url(#arr-dbg)"/>
+
+    <!-- DM debug_addr & dm_dbg_data (tracks y=746 & y=762 on right half) -->
+    <path d="M920,838 V746 H1254 V612 H1265" marker-end="url(#arr-dbg)"/>
+    <path d="M1480,640 H1504 V762 H1000 V838" marker-end="url(#arr-dbg)"/>
+    <path d="M1075,900 H1092 V1032 H1155" marker-end="url(#arr-dbg)"/>
+  </g>
+  <g font-size="9.5" font-weight="600" fill="#0369a1">
+    <text x="530" y="742" text-anchor="middle">reg_addr[4:0] (↑RF) / rf_dbg_data (↓显示)</text>
+    <text x="770" y="770" text-anchor="middle">ALU 采点: RD1, B_in, aluout, Zero</text>
+    <text x="1365" y="742" text-anchor="middle">dmem_addr[3:0] (↑DM) / dm_dbg_data (↓显示)</text>
+    <text x="530" y="995">reg_data</text>
+    <text x="816" y="1011">alu_disp_data</text>
+    <text x="1095" y="1028">dmem_data</text>
+  </g>
+
+  <!-- ========================================================= -->
+  <!-- 16. LEGEND                                                -->
+  <!-- ========================================================= -->
+  <g transform="translate(120, 1134)">
+    <rect x="0" y="0" width="20" height="14" rx="2" fill="#dbeafe" stroke="#2563eb" stroke-width="1.4"/>
+    <text x="28" y="12" font-size="12" fill="#0f172a">时序写入存储单元 (PC / RF / DM / seg7x16)</text>
+
+    <rect x="315" y="0" width="20" height="14" rx="2" fill="#f1f5f9" stroke="#475569" stroke-width="1.4"/>
+    <text x="343" y="12" font-size="12" fill="#0f172a">组合逻辑 / 多路器</text>
+
+    <rect x="485" y="0" width="20" height="14" rx="2" fill="#fef3c7" stroke="#d97706" stroke-width="1.4"/>
+    <text x="513" y="12" font-size="12" fill="#0f172a">控制器 ctrl</text>
+
+    <line x1="610" y1="7" x2="645" y2="7" stroke="#1e293b" stroke-width="1.8"/>
+    <text x="653" y="12" font-size="12" fill="#0f172a">数据/指令总线</text>
+
+    <line x1="765" y1="7" x2="800" y2="7" stroke="#d97706" stroke-width="1.6" stroke-dasharray="5 3"/>
+    <text x="808" y="12" font-size="12" fill="#0f172a">控制信号</text>
+
+    <line x1="885" y1="7" x2="920" y2="7" stroke="#7c3aed" stroke-width="1.6" stroke-dasharray="5 3"/>
+    <text x="928" y="12" font-size="12" fill="#0f172a">时钟与复位 (clk / Clk_CPU / rst)</text>
+
+    <line x1="1155" y1="7" x2="1190" y2="7" stroke="#0d9488" stroke-width="1.6"/>
+    <text x="1198" y="12" font-size="12" fill="#0f172a">拨码开关 sw_i</text>
+
+    <line x1="1315" y1="7" x2="1350" y2="7" stroke="#0284c7" stroke-width="1.6"/>
+    <text x="1358" y="12" font-size="12" fill="#0f172a">只读调试回显链路</text>
+  </g>
+</svg>

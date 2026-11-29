@@ -1,25 +1,53 @@
 `timescale 1ns / 1ps
 
-// Behavioral ROM stub for iverilog/Linux simulation (mirrors Vivado dist_mem_im IP)
+// Behavioral ROM stub for iverilog. Do not add this file to the Vivado project.
+// Default image: coe/test_2026.coe
+// -DTEST_BEQ:    coe/test_beq.coe (Test_all block 0, already at address 0)
+// -DTEST_JAL:    coe/test_jal.coe (Test_all block 6 relocated to address 0)
 module dist_mem_im(
-    input      [5:0]  a,
-    output reg [31:0] spo
+    input  [5:0]  a,
+    output [31:0] spo
 );
-    always @(*) begin
-        case (a)
-            6'd0:  spo = 32'h000000b3; // add  x1, x0, x0
-            6'd1:  spo = 32'h00108093; // addi x1, x1, 1
-            6'd2:  spo = 32'h00000133; // add  x2, x0, x0
-            6'd3:  spo = 32'h00210113; // addi x2, x2, 2
-            6'd4:  spo = 32'h000001b3; // add  x3, x0, x0
-            6'd5:  spo = 32'h00318193; // addi x3, x3, 3
-            6'd6:  spo = 32'h001020a3; // sw   x1, 1(x0)
-            6'd7:  spo = 32'h00202123; // sw   x2, 2(x0)
-            6'd8:  spo = 32'h003021a3; // sw   x3, 3(x0)
-            6'd9:  spo = 32'h00102203; // lw   x4, 1(x0) -> 0x00030201
-            6'd10: spo = 32'h00202283; // lw   x5, 2(x0) -> 0x00000302
-            6'd11: spo = 32'h00302303; // lw   x6, 3(x0) -> 0x00000003
-            default: spo = 32'h00000000;
-        endcase
+    reg [31:0] mem [0:63];
+    integer i;
+
+    initial begin
+        for (i = 0; i < 64; i = i + 1)
+            mem[i] = 32'b0;
+
+`ifdef TEST_JAL
+        mem[ 0] = 32'h000000b3; mem[ 1] = 32'h00108093; mem[ 2] = 32'h00000133; mem[ 3] = 32'h00710113;
+        mem[ 4] = 32'h000001b3; mem[ 5] = 32'h00318193; mem[ 6] = 32'h10102023; mem[ 7] = 32'h102020a3;
+        mem[ 8] = 32'h10302123; mem[ 9] = 32'h10002203; mem[10] = 32'h10102283; mem[11] = 32'h10202303;
+        mem[12] = 32'h000003b3; mem[13] = 32'h010000ef; mem[14] = 32'h00000533; mem[15] = 32'h29a50513;
+        mem[16] = 32'hff638393; mem[17] = 32'h00138393; mem[18] = 32'h00000433; mem[19] = 32'h00840413;
+        mem[20] = 32'h000004b3; mem[21] = 32'h00948493; mem[22] = 32'hfedff0ef; mem[23] = 32'h000f8fb3;
+        mem[24] = 32'h001f8f93; mem[25] = 32'h00000013; mem[26] = 32'h00000013; mem[27] = 32'h00000013;
+        mem[28] = 32'h00000013; mem[29] = 32'h00000013; mem[30] = 32'h00000013; mem[31] = 32'h000000b3;
+`elsif TEST_BEQ
+        mem[ 0] = 32'h000000b3; mem[ 1] = 32'h00108093; mem[ 2] = 32'h00000133; mem[ 3] = 32'h00110113;
+        mem[ 4] = 32'h000001b3; mem[ 5] = 32'h00318193; mem[ 6] = 32'h10102023; mem[ 7] = 32'h102020a3;
+        mem[ 8] = 32'h10302123; mem[ 9] = 32'h10002203; mem[10] = 32'h10102283; mem[11] = 32'h10202303;
+        mem[12] = 32'h000003b3; mem[13] = 32'h00000863; mem[14] = 32'h00000533; mem[15] = 32'h29a50513;
+        mem[16] = 32'hff638393; mem[17] = 32'h00138393; mem[18] = 32'h00000433; mem[19] = 32'h00840413;
+        mem[20] = 32'h000004b3; mem[21] = 32'h00948493; mem[22] = 32'hfa8484e3; mem[23] = 32'hfe7384e3;
+        mem[24] = 32'h000f8fb3; mem[25] = 32'h001f8f93; mem[26] = 32'h00000013; mem[27] = 32'h00000013;
+        mem[28] = 32'h00000013; mem[29] = 32'h00000013; mem[30] = 32'h00000013; mem[31] = 32'h00000013;
+`else
+        mem[ 0] = 32'h000000b3; // add  x1, x0, x0
+        mem[ 1] = 32'h00108093; // addi x1, x1, 1
+        mem[ 2] = 32'h00000133; // add  x2, x0, x0
+        mem[ 3] = 32'h00210113; // addi x2, x2, 2
+        mem[ 4] = 32'h000001b3; // add  x3, x0, x0
+        mem[ 5] = 32'h00318193; // addi x3, x3, 3
+        mem[ 6] = 32'h001020a3; // sw   x1, 1(x0)
+        mem[ 7] = 32'h00202123; // sw   x2, 2(x0)
+        mem[ 8] = 32'h003021a3; // sw   x3, 3(x0)
+        mem[ 9] = 32'h00102203; // lw   x4, 1(x0) -> 0x00030201
+        mem[10] = 32'h00202283; // lw   x5, 2(x0) -> 0x00000302
+        mem[11] = 32'h00302303; // lw   x6, 3(x0) -> 0x00000003
+`endif
     end
+
+    assign spo = mem[a];
 endmodule

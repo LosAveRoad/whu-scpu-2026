@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="790" viewBox="0 0 1320 790" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, Heiti SC, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#111827"/>
+    </marker>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#d97706"/>
+    </marker>
+  </defs>
+
+  <rect width="1320" height="790" fill="#ffffff"/>
+  <text x="660" y="36" text-anchor="middle" font-size="22" font-weight="bold" fill="#111827">单周期 RISC-V CPU（SCPU_TOP）组合与时序模块示意图</text>
+
+  <!-- 数据通路连线（黑色实线） -->
+  <g fill="none" stroke="#111827" stroke-width="1.5">
+    <path d="M220,295 H250" marker-end="url(#a)"/>
+    <path d="M170,260 V154" marker-end="url(#a)"/>
+    <path d="M120,132 H30 V290 H50" marker-end="url(#a)"/>
+    <path d="M120,582 H30 V350 H50" marker-end="url(#a)"/>
+    <path d="M90,320 H100 V295 H120" marker-end="url(#a)"/>
+    <path d="M170,330 V560" marker-end="url(#a)"/>
+    <path d="M300,350 V470" marker-end="url(#a)"/>
+    <path d="M300,240 V110 H410" marker-end="url(#a)"/>
+    <path d="M350,270 H430" marker-end="url(#a)"/>
+    <path d="M350,300 H430" marker-end="url(#a)"/>
+    <path d="M350,330 H430" marker-end="url(#a)"/>
+    <path d="M560,270 H640" marker-end="url(#a)"/>
+    <path d="M560,320 H590" marker-end="url(#a)"/>
+    <path d="M350,495 H575 V370 H590" marker-end="url(#a)"/>
+    <path d="M625,345 H640" marker-end="url(#a)"/>
+    <path d="M300,520 V582 H240" marker-end="url(#a)"/>
+    <path d="M750,300 H1000" marker-end="url(#a)"/>
+    <path d="M790,300 V455 H820" marker-end="url(#a)"/>
+    <path d="M950,440 H965 V330 H1000" marker-end="url(#a)"/>
+    <path d="M788,504 H820" marker-end="url(#a)"/>
+    <path d="M700,370 V398" marker-end="url(#a)"/>
+    <path d="M1040,330 H1060 V640 H380 V390 H430" marker-end="url(#a)"/>
+  </g>
+
+  <!-- 控制信号（橙色虚线） -->
+  <g fill="none" stroke="#d97706" stroke-width="1.5" stroke-dasharray="6 4">
+    <path d="M470,170 V205"/>
+    <path d="M470,205 H1020"/>
+    <path d="M495,205 V240" marker-end="url(#ao)"/>
+    <path d="M720,205 V240" marker-end="url(#ao)"/>
+    <path d="M1020,205 V292" marker-end="url(#ao)"/>
+  </g>
+  <g font-size="11" fill="#b45309">
+    <text x="500" y="198">RegWrite</text>
+    <text x="725" y="198">ALUOp</text>
+    <text x="1025" y="198">WDSel</text>
+    <text x="70" y="394" text-anchor="middle">NPCOp</text>
+    <text x="244" y="505" text-anchor="end">EXTOp</text>
+    <text x="608" y="402" text-anchor="middle">ALUSrc</text>
+    <text x="885" y="572" text-anchor="middle">MemWrite, DMType</text>
+  </g>
+
+  <!-- 模块：PC（时序） -->
+  <rect x="120" y="260" width="100" height="70" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="170" y="292" text-anchor="middle" font-size="18" font-weight="bold" fill="#111827">PC</text>
+  <text x="170" y="312" text-anchor="middle" font-size="11" fill="#1e3a8a">时序单元</text>
+
+  <!-- 模块：NPC 选择器 -->
+  <polygon points="50,265 90,285 90,355 50,375" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.5"/>
+  <text x="68" y="324" text-anchor="middle" font-size="12" fill="#111827">NPC</text>
+
+  <!-- 模块：PC+4、PC+imm 加法器 -->
+  <rect x="120" y="110" width="100" height="44" rx="4" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.5"/>
+  <text x="170" y="137" text-anchor="middle" font-size="13" fill="#111827">PC + 4</text>
+  <rect x="120" y="560" width="120" height="44" rx="4" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.5"/>
+  <text x="180" y="587" text-anchor="middle" font-size="13" fill="#111827">PC + imm</text>
+
+  <!-- 模块：指令 ROM（组合读） -->
+  <rect x="250" y="240" width="100" height="110" rx="6" fill="#e5e7eb" stroke="#6b7280" stroke-width="1.5"/>
+  <text x="300" y="276" text-anchor="middle" font-size="13" fill="#111827">指令 ROM</text>
+  <text x="300" y="294" text-anchor="middle" font-size="11" fill="#374151">dist_mem_im</text>
+  <text x="300" y="312" text-anchor="middle" font-size="11" fill="#374151">组合读</text>
+  <text x="300" y="330" text-anchor="middle" font-size="11" fill="#374151">a = PC[7:2]</text>
+  <text x="330" y="100" text-anchor="middle" font-size="11" fill="#374151">instr</text>
+
+  <!-- 模块：立即数扩展 EXT（组合） -->
+  <rect x="250" y="470" width="100" height="50" rx="4" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.5"/>
+  <text x="300" y="492" text-anchor="middle" font-size="13" fill="#111827">立即数扩展</text>
+  <text x="300" y="510" text-anchor="middle" font-size="11" fill="#374151">EXT</text>
+
+  <!-- 模块：控制单元 ctrl（组合） -->
+  <rect x="410" y="40" width="220" height="130" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="520" y="70" text-anchor="middle" font-size="16" font-weight="bold" fill="#111827">控制单元 ctrl</text>
+  <text x="520" y="94" text-anchor="middle" font-size="12" fill="#111827">输入：Op / Funct3 / Funct7</text>
+  <text x="520" y="114" text-anchor="middle" font-size="12" fill="#111827">输出：各类控制信号</text>
+  <text x="520" y="132" text-anchor="middle" font-size="11" fill="#374151">RegWrite, ALUSrc, ALUOp, WDSel,</text>
+  <text x="520" y="150" text-anchor="middle" font-size="11" fill="#374151">DMType, MemWrite, NPCOp, EXTOp</text>
+
+  <!-- 模块：寄存器堆 RF（读组合、写时序） -->
+  <rect x="430" y="240" width="130" height="180" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="495" y="352" text-anchor="middle" font-size="15" font-weight="bold" fill="#111827">寄存器堆 RF</text>
+  <text x="495" y="370" text-anchor="middle" font-size="10" fill="#1e3a8a">读组合 / 写时序</text>
+  <text x="436" y="274" font-size="11" fill="#374151">A1</text>
+  <text x="436" y="304" font-size="11" fill="#374151">A2</text>
+  <text x="436" y="334" font-size="11" fill="#374151">A3</text>
+  <text x="436" y="394" font-size="11" fill="#374151">WD</text>
+  <text x="554" y="274" text-anchor="end" font-size="11" fill="#374151">RD1</text>
+  <text x="554" y="324" text-anchor="end" font-size="11" fill="#374151">RD2</text>
+  <text x="390" y="264" text-anchor="middle" font-size="11" fill="#374151">rs1</text>
+  <text x="390" y="294" text-anchor="middle" font-size="11" fill="#374151">rs2</text>
+  <text x="390" y="324" text-anchor="middle" font-size="11" fill="#374151">rd</text>
+
+  <!-- 模块：ALUSrc 选择器 -->
+  <polygon points="590,305 625,325 625,365 590,385" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.5"/>
+  <text x="607" y="349" text-anchor="middle" font-size="10" fill="#111827">MUX</text>
+
+  <!-- 模块：ALU（组合） -->
+  <rect x="640" y="240" width="110" height="130" rx="4" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.5"/>
+  <text x="695" y="270" text-anchor="middle" font-size="16" font-weight="bold" fill="#111827">ALU</text>
+  <text x="695" y="290" text-anchor="middle" font-size="12" fill="#111827">C = A op B</text>
+  <text x="646" y="276" font-size="11" fill="#374151">A</text>
+  <text x="646" y="350" font-size="11" fill="#374151">B</text>
+  <text x="706" y="388" font-size="11" fill="#374151">Zero</text>
+
+  <!-- 模块：数据存储器 DM（写时序、读组合） -->
+  <rect x="820" y="400" width="130" height="150" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="885" y="445" text-anchor="middle" font-size="14" font-weight="bold" fill="#111827">数据存储器 DM</text>
+  <text x="885" y="465" text-anchor="middle" font-size="10" fill="#1e3a8a">写：时序</text>
+  <text x="885" y="479" text-anchor="middle" font-size="10" fill="#1e3a8a">读：组合</text>
+  <text x="824" y="460" font-size="10" fill="#374151">addr</text>
+  <text x="824" y="508" font-size="10" fill="#374151">din</text>
+  <text x="786" y="498" text-anchor="end" font-size="10" fill="#374151">RD2</text>
+
+  <!-- 模块：写回选择 WD（组合） -->
+  <polygon points="1000,280 1040,305 1040,355 1000,380" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.5"/>
+  <text x="1014" y="334" text-anchor="middle" font-size="10" fill="#111827">MUX</text>
+  <text x="1075" y="400" font-size="12" font-weight="bold" fill="#111827">WD 写回选择 WDSel</text>
+  <text x="1075" y="418" font-size="11" fill="#374151">00 → aluout</text>
+  <text x="1075" y="434" font-size="11" fill="#374151">01 → dout</text>
+  <text x="1075" y="450" font-size="11" fill="#374151">10 → PC+4</text>
+
+  <!-- 图例 -->
+  <rect x="60" y="688" width="24" height="14" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="92" y="700" font-size="12" fill="#111827">含存储元件（时序写入）</text>
+  <rect x="300" y="688" width="24" height="14" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.5"/>
+  <text x="332" y="700" font-size="12" fill="#111827">组合逻辑</text>
+  <rect x="440" y="688" width="24" height="14" fill="#e5e7eb" stroke="#6b7280" stroke-width="1.5"/>
+  <text x="472" y="700" font-size="12" fill="#111827">只读存储（组合读）</text>
+  <line x1="640" y1="695" x2="670" y2="695" stroke="#d97706" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="678" y="700" font-size="12" fill="#111827">控制信号</text>
+  <line x1="790" y1="695" x2="820" y2="695" stroke="#111827" stroke-width="1.5"/>
+  <text x="828" y="700" font-size="12" fill="#111827">数据通路</text>
+
+  <!-- 注释 -->
+  <text x="60" y="750" font-size="11" fill="#4b5563">注：为减少线条交叉，ALUSrc、NPCOp、EXTOp、MemWrite 等控制信号只用文字标注；Zero 信号送往 NPC 选择端，用于 beq 跳转判断。</text>
+  <text x="60" y="768" font-size="11" fill="#4b5563">数据通路在一个时钟周期内完成：PC → 取指 → 译码与读寄存器 → ALU / 访存 → 写回；RF 与 DM 的写入、PC 的更新都发生在时钟上升沿。</text>
+</svg>
