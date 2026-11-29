@@ -38,7 +38,7 @@
 
 ## 四、上板开关与实操参考
 
-拨码开关定义、仿真命令及 Vivado 上板步骤统一见根目录 `README.md`（本仓库已从 `Test_all.coe` 切好 `coe/test_beq.coe` 与 `coe/test_jal.coe`）。
+拨码开关定义、仿真命令及 Vivado 上板步骤统一见根目录 `README.md`（本仓库已从 `Test_all.coe` 切好 `coe/test_beq.coe`、`coe/test_jal.coe` 与 `coe/test_jalr.coe`）。
 
 ---
 

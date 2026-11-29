@@ -7,6 +7,7 @@
   - `test_2026.coe`：任务 1 官方 12 条顺序指令
   - `test_beq.coe`：任务 2 `beq` 专项块（取自 `Test_all.coe` 区块 0）
   - `test_jal.coe`：任务 3 `jal` 专项块（最高加分，取自 `Test_all.coe` 区块 6 并重定位到地址 0）
+  - `test_jalr.coe`：任务 3 `jalr` 专项块（最高加分，取自 `Test_all.coe` 区块 7 并重定位到地址 0）
   - `Test_all.coe`：官方全指令核文件（共 277 条）
 - `constraints/icf.xdc`：Nexys4 / Nexys A7 管脚与 100 MHz 时钟约束（已对齐 `SCPU_TOP` 端口）
 - `sim/`：`iverilog` 仿真桩（`dist_mem_im_stub.v`，**勿导入 Vivado**）与自检 Testbench
@@ -20,14 +21,15 @@
 ```bash
 make sim       # 任务 1：12 条指令 + SW[13]/SW[12]/SW[11] 循环显示全校验
 make sim-jal   # 任务 3：jal 跳转与 x1 返回地址校验（0x38 / 0x5C）
+make sim-jalr  # 任务 3：jalr Block 7 跳转与边界用例校验（rs1+imm、最低位清零、rd==rs1、ret）
 make sim-beq   # 任务 2：beq 前跳 / 不跳 / 回跳校验
 ```
 
 ## Vivado 上板步骤
 
 1. 新建 RTL Project，器件选 **`xc7a100tcsg324-1`**（以板卡丝印为准）；加入 **`src/*.v`**（勿加 `sim/dist_mem_im_stub.v`），顶层设为 `SCPU_TOP`。
-2. IP Catalog → `Distributed Memory Generator`：组件名 **`dist_mem_im`**，类型 **ROM**，位宽 **32**，深度 **64**（对应 `PC[7:2]`），分别加载 `coe/test_2026.coe`、`coe/test_jal.coe` 或 `coe/test_beq.coe` 生成对应版本的 `.bit`。
-   - 若加载完整 277 条 `coe/Test_all.coe`，需将 ROM 深度改为 **512** 并把 `SCPU_TOP.v` 中 `.a(PC[7:2])` 改为 `.a(PC[10:2])`（注：`Test_all.coe` 区块 0 含 `beq` 死循环，单演示 `jal` 请用 `coe/test_jal.coe`）。
+2. IP Catalog → `Distributed Memory Generator`：组件名 **`dist_mem_im`**，类型 **ROM**，位宽 **32**，深度 **64**（对应 `PC[7:2]`），分别加载 `coe/test_2026.coe`、`coe/test_jal.coe`、`coe/test_jalr.coe` 或 `coe/test_beq.coe` 生成对应版本的 `.bit`。
+   - 若加载完整 277 条 `coe/Test_all.coe`，需将 ROM 深度改为 **512** 并把 `SCPU_TOP.v` 中 `.a(PC[7:2])` 改为 `.a(PC[10:2])`（注：`Test_all.coe` 区块 0 含 `beq` 死循环，单演示 `jal`/`jalr` 请用 `coe/test_jal.coe` 或 `coe/test_jalr.coe`）。
 3. 加入 **`constraints/icf.xdc`** → `Generate Bitstream` → `Hardware Manager` 连接开发板下载 `.bit`。
 
 ## 开发板拨码开关说明（验收口径）

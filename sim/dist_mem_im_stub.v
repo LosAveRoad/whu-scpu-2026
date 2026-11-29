@@ -2,8 +2,9 @@
 
 // Behavioral ROM stub for iverilog. Do not add this file to the Vivado project.
 // Default image: coe/test_2026.coe
-// -DTEST_BEQ:    coe/test_beq.coe (Test_all block 0, already at address 0)
-// -DTEST_JAL:    coe/test_jal.coe (Test_all block 6 relocated to address 0)
+// -DTEST_BEQ:    coe/test_beq.coe  (Test_all block 0, already at address 0)
+// -DTEST_JAL:    coe/test_jal.coe  (Test_all block 6 relocated to address 0)
+// -DTEST_JALR:   coe/test_jalr.coe (Test_all block 7 relocated to address 0)
 module dist_mem_im(
     input  [5:0]  a,
     output [31:0] spo
@@ -24,6 +25,15 @@ module dist_mem_im(
         mem[20] = 32'h000004b3; mem[21] = 32'h00948493; mem[22] = 32'hfedff0ef; mem[23] = 32'h000f8fb3;
         mem[24] = 32'h001f8f93; mem[25] = 32'h00000013; mem[26] = 32'h00000013; mem[27] = 32'h00000013;
         mem[28] = 32'h00000013; mem[29] = 32'h00000013; mem[30] = 32'h00000013; mem[31] = 32'h000000b3;
+`elsif TEST_JALR
+        mem[ 0] = 32'h000000b3; mem[ 1] = 32'h00108093; mem[ 2] = 32'h00000133; mem[ 3] = 32'h00810113;
+        mem[ 4] = 32'h000001b3; mem[ 5] = 32'h00318193; mem[ 6] = 32'h10102023; mem[ 7] = 32'h102020a3;
+        mem[ 8] = 32'h10302123; mem[ 9] = 32'h10002203; mem[10] = 32'h10102283; mem[11] = 32'h10202303;
+        mem[12] = 32'h000003b3; mem[13] = 32'h044000e7; mem[14] = 32'h00000533; mem[15] = 32'h29a50513;
+        mem[16] = 32'hff638393; mem[17] = 32'h00138393; mem[18] = 32'h00000433; mem[19] = 32'h00840413;
+        mem[20] = 32'h000004b3; mem[21] = 32'h00948493; mem[22] = 32'h044000e7; mem[23] = 32'h000f8fb3;
+        mem[24] = 32'h001f8f93; mem[25] = 32'h00000013; mem[26] = 32'h00000013; mem[27] = 32'h00000013;
+        mem[28] = 32'h00000013; mem[29] = 32'h00000013; mem[30] = 32'h00000013; mem[31] = 32'h00000013;
 `elsif TEST_BEQ
         mem[ 0] = 32'h000000b3; mem[ 1] = 32'h00108093; mem[ 2] = 32'h00000133; mem[ 3] = 32'h00110113;
         mem[ 4] = 32'h000001b3; mem[ 5] = 32'h00318193; mem[ 6] = 32'h10102023; mem[ 7] = 32'h102020a3;

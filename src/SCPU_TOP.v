@@ -123,12 +123,14 @@ module SCPU_TOP(
         .debug_data (dm_dbg_data)
     );
 
-    // 8. 下一条 PC：顺序执行、beq 跳转或 jal。空 ROM（instr==0）会回退一条指令并保持，
+    // 8. 下一条 PC：顺序执行、beq 跳转、jal 或 jalr。空 ROM（instr==0）会回退一条指令并保持，
     //    从而任务 1 的镜像停留在 lw x6，
     //    而不是绕回 64 字的 ROM 并重新执行程序。
     wire [31:0] pc_plus4  = PC + 32'd4;
     wire [31:0] pc_target = PC + immout;
-    wire [31:0] NPC       = (NPCOp == 2'b10) ? pc_target :
+    wire [31:0] pc_jalr   = {aluout[31:1], 1'b0}; // jalr: (rs1 + imm) & ~1
+    wire [31:0] NPC       = (NPCOp == 2'b11) ? pc_jalr :
+                            (NPCOp == 2'b10) ? pc_target :
                             ((NPCOp == 2'b01) && Zero[0]) ? pc_target :
                             pc_plus4;
 

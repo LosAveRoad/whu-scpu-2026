@@ -12,7 +12,7 @@ RTL = \
 	src/SCPU_TOP.v \
 	sim/dist_mem_im_stub.v
 
-.PHONY: sim sim-jal sim-beq wave clean
+.PHONY: sim sim-jal sim-jalr sim-beq wave clean
 
 sim:
 	$(IVERILOG) -Wall -o $(OUT) $(RTL) sim/SCPU_TOP_tb.v
@@ -22,9 +22,13 @@ sim-jal:
 	$(IVERILOG) -DTEST_JAL -Wall -o scpu_jal.vvp $(RTL) sim/SCPU_JAL_tb.v
 	$(VVP) scpu_jal.vvp
 
+sim-jalr:
+	$(IVERILOG) -DTEST_JALR -Wall -o scpu_jalr.vvp $(RTL) sim/SCPU_JALR_tb.v
+	$(VVP) scpu_jalr.vvp
+
 sim-beq:
 	$(IVERILOG) -DTEST_BEQ -Wall -o scpu_beq.vvp $(RTL) sim/SCPU_BEQ_tb.v
 	$(VVP) scpu_beq.vvp
 
 clean:
-	rm -f $(OUT) scpu_jal.vvp scpu_beq.vvp scpu_sim.vcd
+	rm -f $(OUT) scpu_jal.vvp scpu_jalr.vvp scpu_beq.vvp scpu_sim.vcd
